@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectIQ — Your Interactive Election Guide</title>
+  <meta name="description" content="ElectIQ: Understand the U.S. election process with interactive timelines, state-specific voter info, a glossary, Q&A assistant, and a quiz." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Reading Progress Bar -->
+  <div class="reading-progress" id="reading-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Reading progress"></div>
+
+  <!-- Back to Top -->
+  <button class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+  </button>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas class="confetti-canvas" id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div class="modal-overlay hidden" id="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="modal-box" id="shortcuts-modal-box">
+      <div class="modal-header">
+        <h3 id="shortcuts-title">⌨️ Keyboard Shortcuts</h3>
+        <button class="modal-close" id="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="shortcuts-list">
+        <div class="shortcut-item"><kbd>?</kbd><span>Show this dialog</span></div>
+        <div class="shortcut-item"><kbd>T</kbd><span>Toggle dark / light mode</span></div>
+        <div class="shortcut-item"><kbd>Home</kbd><span>Back to top</span></div>
+        <div class="shortcut-item"><kbd>/</kbd><span>Focus Q&amp;A chat input</span></div>
+        <div class="shortcut-item"><kbd>G</kbd><span>Focus glossary search</span></div>
+        <div class="shortcut-item"><kbd>Esc</kbd><span>Close modal / clear</span></div>
+        <div class="shortcut-item"><kbd>1</kbd>–<kbd>7</kbd><span>Jump to page sections</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#hero" class="nav-logo" id="nav-logo-link">
+        <span class="logo-icon">🗳️</span>
+        <span class="logo-text">ElectIQ</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#overview"    class="nav-link" id="nav-overview">Overview</a></li>
+        <li><a href="#timeline"    class="nav-link" id="nav-timeline">Timeline</a></li>
+        <li><a href="#steps"       class="nav-link" id="nav-steps">Steps</a></li>
+        <li><a href="#state-lookup" class="nav-link" id="nav-state">State Info</a></li>
+        <li><a href="#glossary"    class="nav-link" id="nav-glossary">Glossary</a></li>
+        <li><a href="#faq"         class="nav-link" id="nav-faq">Q&amp;A</a></li>
+        <li><a href="#quiz"        class="nav-link" id="nav-quiz">Quiz</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button class="icon-btn" id="theme-toggle" title="Toggle dark/light mode" aria-label="Toggle theme">🌙</button>
+        <button class="icon-btn" id="shortcuts-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">⌨️</button>
+        <button class="icon-btn" id="share-btn" title="Share this page" aria-label="Share">🔗</button>
+        <button class="hamburger" id="hamburger-btn" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="grid-overlay"></div>
+    </div>
+
+    <div class="hero-content">
+      <h1 class="hero-title">
+        Understand Every Step of the
+        <span class="gradient-text">Election Process</span>
+      </h1>
+
+      <!-- Rotating Facts Ticker -->
+      <div class="facts-ticker" id="facts-ticker">
+        <span class="ticker-icon">💡</span>
+        <span class="ticker-text" id="ticker-text">Loading...</span>
+      </div>
+
+      <p class="hero-subtitle">From voter registration to inauguration — explore the complete U.S. election journey through interactive timelines, step-by-step guides, state info lookup, and a smart Q&amp;A assistant.</p>
+
+      <div class="hero-actions">
+        <a href="#timeline" class="btn btn-primary" id="hero-start-btn">
+          Explore Timeline
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#state-lookup" class="btn btn-secondary" id="hero-state-btn">🗺️ Your State's Rules</a>
+        <a href="#quiz" class="btn btn-outline" id="hero-quiz-btn">Test Your Knowledge</a>
+      </div>
+
+      <!-- Countdown Timer -->
+      <div class="countdown-wrap" id="countdown-wrap">
+        <div class="countdown-label">⏱ Countdown to 2026 Midterm Elections — Nov 3, 2026</div>
+        <div class="countdown-timer">
+          <div class="count-unit">
+            <span class="count-num" id="c-days">--</span>
+            <span class="count-lbl">Days</span>
+          </div>
+          <div class="count-sep">:</div>
+          <div class="count-unit">
+            <span class="count-num" id="c-hours">--</span>
+            <span class="count-lbl">Hours</span>
+          </div>
+          <div class="count-sep">:</div>
+          <div class="count-unit">
+            <span class="count-num" id="c-mins">--</span>
+            <span class="count-lbl">Mins</span>
+          </div>
+          <div class="count-sep">:</div>
+          <div class="count-unit">
+            <span class="count-num" id="c-secs">--</span>
+            <span class="count-lbl">Secs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number" data-target="538" id="stat-1">0</span>
+          <span class="stat-label">Electoral Votes</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="270" id="stat-2">0</span>
+          <span class="stat-label">Votes to Win</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="51" id="stat-3">0</span>
+          <span class="stat-label">States + D.C.</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="435" id="stat-4">0</span>
+          <span class="stat-label">House Seats</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Ballot Card -->
+    <div class="hero-visual" id="hero-visual">
+      <div class="ballot-card" id="ballot-card">
+        <div class="ballot-header">
+          <div class="ballot-flag">🇺🇸</div>
+          <div>
+            <div class="ballot-title">Official Ballot</div>
+            <div class="ballot-subtitle">2026 Midterm Election</div>
+          </div>
+        </div>
+        <div class="ballot-options" id="ballot-options">
+          <div class="ballot-option selected" id="ballot-opt-1" role="button" tabindex="0">
+            <div class="ballot-check">✓</div>
+            <div><div class="ballot-opt-title">U.S. Senate</div><div class="ballot-opt-sub">Candidate A</div></div>
+          </div>
+          <div class="ballot-option" id="ballot-opt-2" role="button" tabindex="0">
+            <div class="ballot-check-empty"></div>
+            <div><div class="ballot-opt-title">U.S. House</div><div class="ballot-opt-sub">Candidate B</div></div>
+          </div>
+          <div class="ballot-option" id="ballot-opt-3" role="button" tabindex="0">
+            <div class="ballot-check-empty"></div>
+            <div><div class="ballot-opt-title">Ballot Measure A</div><div class="ballot-opt-sub">Local Initiative</div></div>
+          </div>
+        </div>
+        <button class="ballot-submit-btn" id="ballot-submit-btn">Cast Practice Ballot 🗳️</button>
+        <div class="ballot-footer">Practice only — not a real election</div>
+      </div>
+    </div>
+
+    <a href="#overview" class="scroll-indicator" id="scroll-down" aria-label="Scroll down">
+      <div class="scroll-line"></div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </a>
+  </section>
+
+  <!-- ═══ OVERVIEW ═══ -->
+  <section class="section" id="overview">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">The Big Picture</div>
+        <h2 class="section-title">How U.S. Elections Work</h2>
+        <p class="section-subtitle">Six interconnected stages make up the American election cycle. Click any card to jump to the relevant section.</p>
+      </div>
+      <div class="overview-grid">
+        <div class="overview-card" id="card-register" data-animate>
+          <div class="card-icon-wrap" style="background:linear-gradient(135deg,#667eea,#764ba2)"><span class="card-icon">📋</span></div>
+          <div class="card-tag">Step 1</div>
+          <h3>Voter Registration</h3>
+          <p>Citizens must register to vote before the election. Deadlines range from same-day to 30 days before Election Day.</p>
+          <a href="#state-lookup" class="card-link-btn">Check Your State →</a>
+        </div>
+        <div class="overview-card" id="card-primary" data-animate>
+          <div class="card-icon-wrap" style="background:linear-gradient(135deg,#f093fb,#f5576c)"><span class="card-icon">🏛️</span></div>
+          <div class="card-tag">Step 2</div>
+          <h3>Primary Elections</h3>
+          <p>Parties hold primaries or caucuses to choose their nominees — running February through June of the election year.</p>
+          <a href="#glossary" class="card-link-btn">Learn the Terms →</a>
+        </div>
+        <div class="overview-card" id="card-convention" data-animate>
+          <div class="card-icon-wrap" style="background:linear-gradient(135deg,#4facfe,#00f2fe)"><span class="card-icon">🎉</span></div>
+          <div class="card-tag">Step 3</div>
+          <h3>Conventions</h3>
+          <p>Each party holds a national convention in summer to officially nominate their presidential and VP candidates.</p>
+          <a href="#timeline" class="card-link-btn">View Timeline →</a>
+        </div>
+        <div class="overview-card" id="card-general" data-animate>
+          <div class="card-icon-wrap" style="background:linear-gradient(135deg,#43e97b,#38f9d7)"><span class="card-icon">🗳️</span></div>
+          <div class="card-tag">Step 4</div>
+          <h3>General Election</h3>
+          <p>First Tuesday after the first Monday in November — citizens vote for candidates across all eligible offices.</p>
+          <a href="#steps" class="card-link-btn">How to Vote →</a>
+        </div>
+        <div class="overview-card" id="card-electoral" data-animate>
+          <div class="card-icon-wrap" style="background:linear-gradient(135deg,#fa709a,#fee140)"><span class="card-icon">⚖️</span></div>
+          <div class="card-tag">Step 5</div>
+          <h3>Electoral College</h3>
+          <p>Electors cast official votes in December. 270 of 538 electoral votes are needed to win the presidency.</p>
+          <a href="#faq" class="card-link-btn">Ask Q&amp;A →</a>
+        </div>
+        <div class="overview-card" id="card-inauguration" data-animate>
+          <div class="card-icon-wrap" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)"><span class="card-icon">🎖️</span></div>
+          <div class="card-tag">Step 6</div>
+          <h3>Inauguration</h3>
+          <p>January 20th — the President-elect takes the oath of office, marking the official start of a new administration.</p>
+          <a href="#quiz" class="card-link-btn">Take the Quiz →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TIMELINE ═══ -->
+  <section class="section section-dark" id="timeline">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Interactive Timeline</div>
+        <h2 class="section-title">Election Year Calendar</h2>
+        <p class="section-subtitle">Click any event to expand details. Use the filters to focus on specific phases of the election cycle.</p>
+      </div>
+      <div class="timeline-filters" id="timeline-filters" role="group" aria-label="Filter timeline events">
+        <button class="filter-btn active" id="filter-all" data-filter="all">🗓 All Events</button>
+        <button class="filter-btn" id="filter-registration" data-filter="registration">📋 Registration</button>
+        <button class="filter-btn" id="filter-primary" data-filter="primary">🏛 Primaries</button>
+        <button class="filter-btn" id="filter-general" data-filter="general">🗳 General</button>
+        <button class="filter-btn" id="filter-results" data-filter="results">📊 Results</button>
+      </div>
+      <div class="timeline-container" id="timeline-container" role="list"></div>
+      <div class="empty-state hidden" id="timeline-empty">
+        <p>No events match this filter.</p>
+        <button class="btn btn-secondary" onclick="document.getElementById('filter-all').click()" id="timeline-reset-btn">Show All</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ STEPS ═══ -->
+  <section class="section" id="steps">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Step-by-Step Guide</div>
+        <h2 class="section-title">How to Participate in an Election</h2>
+        <p class="section-subtitle">Track your civic journey. Click through all 6 steps to learn what you need to do.</p>
+      </div>
+      <div class="steps-progress-row">
+        <div class="steps-progress-bar-wrap">
+          <div class="steps-progress-fill" id="steps-fill" style="width:16.6%"></div>
+        </div>
+        <span class="steps-progress-text" id="steps-progress-text">Step 1 of 6</span>
+      </div>
+      <div class="steps-wrapper">
+        <div class="steps-nav" id="steps-nav"></div>
+        <div class="steps-content" id="steps-content"><div class="steps-content-area" id="steps-content-area"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ STATE LOOKUP (NEW) ═══ -->
+  <section class="section section-dark" id="state-lookup">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">State-Specific Info</div>
+        <h2 class="section-title">Your State's Voting Rules</h2>
+        <p class="section-subtitle">Every state has different rules. Select yours to see registration deadlines, ID requirements, and more.</p>
+      </div>
+      <div class="state-lookup-wrapper">
+        <div class="state-search-area">
+          <label class="state-search-label" for="state-select">Select Your State</label>
+          <div class="state-select-wrap">
+            <select id="state-select" class="state-select" aria-label="Select state">
+              <option value="">— Choose a State —</option>
+            </select>
+            <span class="state-arrow" aria-hidden="true">▾</span>
+          </div>
+          <div class="popular-states" id="popular-states">
+            <span class="pop-label">Quick pick:</span>
+          </div>
+        </div>
+        <div class="state-result-area" id="state-result-area">
+          <div class="state-placeholder" id="state-placeholder">
+            <div class="state-ph-icon">🗺️</div>
+            <h3>Select a state above</h3>
+            <p>We'll show you registration deadlines, ID requirements, early voting options, mail-in ballot rules, and a link to your official state election site.</p>
+          </div>
+          <div class="state-info-panel hidden" id="state-info-panel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ GLOSSARY (NEW) ═══ -->
+  <section class="section" id="glossary">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Election Dictionary</div>
+        <h2 class="section-title">Glossary of Election Terms</h2>
+        <p class="section-subtitle">Search or browse 35+ essential election terms. Click any term to expand its definition.</p>
+      </div>
+      <div class="glossary-wrapper">
+        <div class="glossary-controls">
+          <div class="glossary-search-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="glossary-search" class="glossary-search" placeholder="Search election terms…" autocomplete="off" aria-label="Search glossary" />
+            <button class="glossary-clear hidden" id="glossary-clear" aria-label="Clear search">✕</button>
+          </div>
+          <span class="glossary-count" id="glossary-count"></span>
+        </div>
+        <div class="glossary-alphabet" id="glossary-alphabet" role="group" aria-label="Filter by letter"></div>
+        <div class="glossary-grid" id="glossary-grid" role="list"></div>
+        <div class="empty-state hidden" id="glossary-empty">
+          <div style="font-size:2.5rem">🔍</div>
+          <p>No terms found for "<strong id="glossary-no-match"></strong>"</p>
+          <button class="btn btn-secondary" id="glossary-reset-btn" style="margin-top:1rem">Clear Search</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FAQ / Q&A ═══ -->
+  <section class="section section-dark" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Smart Q&amp;A</div>
+        <h2 class="section-title">Ask ElectIQ Anything</h2>
+        <p class="section-subtitle">Type a question or click a suggestion. Covers voter registration, Electoral College, primaries, mail-in voting, swing states, and more.</p>
+      </div>
+      <div class="assistant-wrapper">
+        <div class="chat-window" id="chat-window" role="log" aria-live="polite" aria-label="Chat messages">
+          <div class="chat-bubble bot-bubble" id="welcome-bubble">
+            <div class="bot-avatar" aria-hidden="true">🗳️</div>
+            <div class="bubble-content">
+              <p>Hi! I'm <strong>ElectIQ</strong> — your nonpartisan election assistant. Ask me anything about the U.S. election process!</p>
+              <div class="suggestions-list" id="suggestions-container"></div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" id="chat-input" class="chat-input" placeholder="e.g. How does the Electoral College work?" autocomplete="off" aria-label="Your question" maxlength="250" />
+          <button class="chat-clear-btn" id="chat-clear-btn" title="Clear conversation" aria-label="Clear chat">🗑️</button>
+          <button class="chat-send-btn" id="chat-send-btn" aria-label="Send message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ QUIZ ═══ -->
+  <section class="section" id="quiz">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Test Your Knowledge</div>
+        <h2 class="section-title">Election IQ Quiz</h2>
+        <p class="section-subtitle">Answer 10 questions about the U.S. election process. Get detailed explanations for every answer.</p>
+      </div>
+      <div class="quiz-wrapper" id="quiz-wrapper"></div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <span class="logo-icon" style="font-size:2rem">🗳️</span>
+            <div>
+              <span class="logo-text" style="font-size:1.4rem">ElectIQ</span>
+              <p class="footer-tagline">Empowering informed citizens, one vote at a time.</p>
+            </div>
+          </div>
+          <div class="footer-nav-grid">
+            <div class="footer-col">
+              <div class="footer-col-title">Learn</div>
+              <a href="#overview" class="footer-link">Overview</a>
+              <a href="#timeline" class="footer-link">Timeline</a>
+              <a href="#steps" class="footer-link">Step-by-Step</a>
+            </div>
+            <div class="footer-col">
+              <div class="footer-col-title">Tools</div>
+              <a href="#state-lookup" class="footer-link">State Info</a>
+              <a href="#glossary" class="footer-link">Glossary</a>
+              <a href="#faq" class="footer-link">Q&amp;A Assistant</a>
+            </div>
+            <div class="footer-col">
+              <div class="footer-col-title">Test</div>
+              <a href="#quiz" class="footer-link">Election Quiz</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p class="footer-note">📚 Educational resource. Verify details with your official state election authority at <strong>vote.gov</strong>.</p>
+          <p class="footer-copy">© 2026 ElectIQ · Nonpartisan &amp; Independent</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
